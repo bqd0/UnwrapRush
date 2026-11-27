@@ -1,0 +1,573 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Game Unwrap Rush</title>
+
+    <style>
+        :root {
+            --paper: #d94d59;
+            --paper-dark: #a92f3d;
+            --ribbon: #f7d35c;
+            --ribbon-dark: #c59c24;
+            --ink: #271d26;
+            --cream: #fff9ed;
+            --green: #27785b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--ink);
+            background: radial-gradient(circle at 20% 15%, #ffffff99 0 2px, transparent 3px), radial-gradient(circle at 80% 30%, #ffffff99 0 2px, transparent 3px), linear-gradient(135deg, #1d5e4d, #123f3e);
+            font-family: system-ui, sans-serif;
+        }
+
+        main {
+            width: min(94vw, 560px);
+            margin: 0 auto;
+            padding: 20px 0 32px;
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0 0 4px;
+            color: white;
+            font-size: clamp(2rem, 8vw, 3.2rem);
+        }
+
+        .subtitle {
+            margin: 0 0 16px;
+            color: #e7f7e9;
+        }
+
+        .controls,
+        .result {
+            padding: 14px;
+            border: 3px solid #ffffff44;
+            border-radius: 18px;
+            background: var(--cream);
+            box-shadow: 0 8px 20px #0003;
+        }
+
+        .controls {
+            display: grid;
+            gap: 10px;
+            text-align: left;
+        }
+
+        label {
+            font-weight: 700;
+        }
+
+        select,
+        button {
+            min-height: 44px;
+            border: 2px solid var(--green);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font: inherit;
+        }
+
+        button {
+            color: white;
+            background: var(--green);
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .instructions {
+            min-height: 42px;
+            margin: 0;
+            color: #59434c;
+        }
+
+        .present {
+            position: relative;
+            width: min(82vw, 390px);
+            aspect-ratio: 1;
+            margin: 24px auto;
+            border: 12px solid var(--paper-dark);
+            border-radius: 12px;
+            background: linear-gradient(45deg, #ffffff12 25%, transparent 25% 75%, #ffffff12 75%), linear-gradient(-45deg, #ffffff12 25%, transparent 25% 75%, #ffffff12 75%), var(--paper);
+            background-size: 34px 34px;
+            box-shadow: 0 18px 0 #0002, inset 0 0 0 4px #ffffff22;
+            touch-action: none;
+            user-select: none;
+        }
+
+            .present::after {
+                position: absolute;
+                inset: 12px;
+                border: 3px dashed #ffffff55;
+                border-radius: 5px;
+                content: "";
+                pointer-events: none;
+            }
+
+        .hotspot {
+            position: absolute;
+            z-index: 2;
+            border: 0;
+            border-radius: 12px;
+            background: transparent;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+            .hotspot:focus-visible,
+            .hotspot.active {
+                outline: 4px solid white;
+                outline-offset: 3px;
+                background: #ffffff33;
+            }
+
+        .ribbon-horizontal {
+            top: 0;
+            bottom: 0;
+            left: 42%;
+            width: 16%;
+            border-right: 3px solid var(--ribbon-dark);
+            border-left: 3px solid var(--ribbon-dark);
+            border-radius: 0;
+            background: var(--ribbon);
+        }
+
+        .ribbon-vertical {
+            top: 42%;
+            right: 0;
+            left: 0;
+            height: 16%;
+            border-top: 3px solid var(--ribbon-dark);
+            border-bottom: 3px solid var(--ribbon-dark);
+            border-radius: 0;
+            background: var(--ribbon);
+        }
+
+        .bow {
+            top: 28%;
+            left: 36%;
+            width: 28%;
+            height: 22%;
+            border: 7px solid var(--ribbon-dark);
+            border-radius: 50%;
+            background: var(--ribbon);
+        }
+
+        .corner {
+            width: 25%;
+            height: 25%;
+        }
+
+        .north-west {
+            top: 4%;
+            left: 4%;
+        }
+
+        .north-east {
+            top: 4%;
+            right: 4%;
+        }
+
+        .south-west {
+            bottom: 4%;
+            left: 4%;
+        }
+
+        .south-east {
+            right: 4%;
+            bottom: 4%;
+        }
+
+        .step {
+            display: inline-block;
+            min-width: 34px;
+            margin: 2px;
+            padding: 6px 9px;
+            border-radius: 999px;
+            color: white;
+            background: #c8b7a5;
+            font-weight: 700;
+        }
+
+            .step.completed {
+                background: var(--green);
+            }
+
+        .result {
+            min-height: 100px;
+        }
+
+        .gift-number {
+            color: var(--paper-dark);
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .history {
+            margin: 8px 0 0;
+            color: #59434c;
+            font-size: 0.9rem;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>Game Unwrap Rush</h1>
+        <p class="subtitle">Test different ways to unwrap the same present.</p>
+
+        <section class="controls">
+            <label for="method">Opening method</label>
+            <select id="method">
+                <option value="tap">Tap any area</option>
+                <option value="sequence">Tap a specific sequence</option>
+                <option value="swipe">Swipe from area to area</option>
+                <option value="direction">Swipe in four directions</option>
+                <option value="hold">Hold an area</option>
+                <option value="double">Double-tap an area</option>
+                <option value="two-finger">Two-finger tap</option>
+                <option value="pinch">Pinch or spread</option>
+                <option value="trace">Trace around the present</option>
+                <option value="tap-swipe">Tap, then swipe</option>
+            </select>
+
+            <p id="instructions" class="instructions"></p>
+            <button id="reset" type="button">Reset present</button>
+        </section>
+
+        <section id="present"
+                 class="present"
+                 aria-label="Interactive Christmas present">
+            <button class="hotspot ribbon-horizontal" data-area="vertical ribbon" aria-label="Vertical ribbon"></button>
+            <button class="hotspot ribbon-vertical" data-area="horizontal ribbon" aria-label="Horizontal ribbon"></button>
+            <button class="hotspot bow" data-area="bow" aria-label="Bow"></button>
+            <button class="hotspot corner north-west" data-area="top-left corner" aria-label="Top-left corner"></button>
+            <button class="hotspot corner north-east" data-area="top-right corner" aria-label="Top-right corner"></button>
+            <button class="hotspot corner south-west" data-area="bottom-left corner" aria-label="Bottom-left corner"></button>
+            <button class="hotspot corner south-east" data-area="bottom-right corner" aria-label="Bottom-right corner"></button>
+        </section>
+
+        <section class="result" aria-live="polite">
+            <div id="steps"></div>
+            <div id="gift"></div>
+            <p id="history" class="history"></p>
+        </section>
+    </main>
+
+    <script>const present = document.getElementById("present");
+        const methodSelect = document.getElementById("method");
+        const instructions = document.getElementById("instructions");
+        const resetButton = document.getElementById("reset");
+        const stepsElement = document.getElementById("steps");
+        const giftElement = document.getElementById("gift");
+        const historyElement = document.getElementById("history");
+        const hotspots = [...document.querySelectorAll(".hotspot")];
+
+        const areaNames = hotspots.map((hotspot) => hotspot.dataset.area);
+        const areaIndex = new Map(areaNames.map((name, index) => [name, index]));
+
+        const methodInstructions = {
+            tap: "Tap four areas in any order.",
+            sequence: "Tap this sequence: top-left, bow, horizontal ribbon, bottom-right.",
+            swipe: "Swipe from one area to another four times.",
+            direction: "Swipe up, right, down, then left.",
+            hold: "Press and hold an area for about half a second.",
+            double: "Double-tap an area four times.",
+            "two-finger": "Touch two areas at the same time. Repeat four times.",
+            pinch: "Use two fingers and pinch or spread four times.",
+            trace: "Drag around the present four times.",
+            "tap-swipe": "Tap an area, then swipe away from it. Repeat four times."
+        };
+
+        let actions = [];
+        let pointers = new Map();
+        let pointerStart = null;
+        let holdTimer = null;
+        let lastTap = null;
+        let tapSwipeArea = null;
+        let traceDistance = 0;
+        let pinchStartDistance = null;
+
+        function updateInstructions() {
+            instructions.textContent = methodInstructions[methodSelect.value];
+        }
+
+        function resetPresent() {
+            actions = [];
+            pointers.clear();
+            pointerStart = null;
+            lastTap = null;
+            tapSwipeArea = null;
+            traceDistance = 0;
+            pinchStartDistance = null;
+
+            if (holdTimer) {
+                clearTimeout(holdTimer);
+                holdTimer = null;
+            }
+
+            hotspots.forEach((hotspot) => hotspot.classList.remove("active"));
+            renderSteps();
+            giftElement.textContent = "";
+            historyElement.textContent = "";
+        }
+
+        function renderSteps() {
+            stepsElement.innerHTML = "";
+
+            for (let index = 0; index < 4; index++) {
+                const step = document.createElement("span");
+                step.className = `step${index < actions.length ? " completed" : ""}`;
+                step.textContent = index < actions.length ? index + 1 : "·";
+                stepsElement.appendChild(step);
+            }
+        }
+
+        function addAction(action) {
+            if (actions.length >= 4) {
+                return;
+            }
+
+            actions.push(action);
+            renderSteps();
+
+            if (actions.length === 4) {
+                finishOpening();
+            }
+        }
+
+        function finishOpening() {
+            const method = methodSelect.value;
+            const key = `${method}|${actions.join("|")}`;
+            const giftNumber = deterministicGiftNumber(key);
+
+            giftElement.innerHTML = `You received <span class="gift-number">Gift ${giftNumber}</span>`;
+            historyElement.textContent = `Deterministic key: ${key}`;
+        }
+
+        function deterministicGiftNumber(value) {
+            let hash = 2166136261;
+
+            for (const character of value) {
+                hash ^= character.charCodeAt(0);
+                hash = Math.imul(hash, 16777619);
+            }
+
+            return ((hash >>> 0) % 16) + 1;
+        }
+
+        function getArea(element) {
+            const hotspot = element?.closest(".hotspot");
+            return hotspot?.dataset.area ?? "present";
+        }
+
+        function getPoint(event) {
+            const bounds = present.getBoundingClientRect();
+
+            return {
+                x: event.clientX - bounds.left,
+                y: event.clientY - bounds.top
+            };
+        }
+
+        function getDirection(start, end) {
+            const dx = end.x - start.x;
+            const dy = end.y - start.y;
+
+            if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) {
+                return "tap";
+            }
+
+            if (Math.abs(dx) > Math.abs(dy)) {
+                return dx > 0 ? "right" : "left";
+            }
+
+            return dy > 0 ? "down" : "up";
+        }
+
+        function distance(first, second) {
+            return Math.hypot(first.x - second.x, first.y - second.y);
+        }
+
+        function handleTap(area) {
+            const method = methodSelect.value;
+
+            if (method === "tap") {
+                addAction(area);
+                return;
+            }
+
+            if (method === "sequence") {
+                const sequence = [
+                    "top-left corner",
+                    "bow",
+                    "horizontal ribbon",
+                    "bottom-right corner"
+                ];
+
+                const expected = sequence[actions.length];
+                addAction(`${area}:${area === expected ? "correct" : "wrong"}`);
+                return;
+            }
+
+            if (method === "double") {
+                const now = Date.now();
+
+                if (lastTap && lastTap.area === area && now - lastTap.time < 400) {
+                    addAction(`double:${area}`);
+                    lastTap = null;
+                } else {
+                    lastTap = { area, time: now };
+                }
+
+                return;
+            }
+
+            if (method === "tap-swipe") {
+                tapSwipeArea = area;
+            }
+        }
+
+        present.addEventListener("pointerdown", (event) => {
+            event.preventDefault();
+
+            const point = getPoint(event);
+            pointers.set(event.pointerId, point);
+            present.setPointerCapture(event.pointerId);
+
+            pointerStart = {
+                id: event.pointerId,
+                area: getArea(event.target),
+                point,
+                time: Date.now()
+            };
+
+            if (methodSelect.value === "hold") {
+                holdTimer = setTimeout(() => {
+                    addAction(`hold:${pointerStart.area}`);
+                    holdTimer = null;
+                }, 550);
+            }
+
+            if (methodSelect.value === "trace") {
+                traceDistance = 0;
+            }
+
+            if (methodSelect.value === "pinch" && pointers.size === 2) {
+                const points = [...pointers.values()];
+                pinchStartDistance = distance(points[0], points[1]);
+            }
+
+            if (methodSelect.value === "two-finger" && pointers.size === 2) {
+                const areas = [...pointers.keys()]
+                    .map((pointerId) => pointerId === event.pointerId
+                        ? getArea(event.target)
+                        : "second touch")
+                    .join("+");
+
+                addAction(`two-finger:${areas}`);
+            }
+        });
+
+        present.addEventListener("pointermove", (event) => {
+            if (!pointers.has(event.pointerId)) {
+                return;
+            }
+
+            event.preventDefault();
+            const point = getPoint(event);
+            pointers.set(event.pointerId, point);
+
+            if (methodSelect.value === "trace" && pointerStart) {
+                traceDistance += distance(point, pointers.get(event.pointerId));
+            }
+
+            if (methodSelect.value === "pinch" && pointers.size === 2 && pinchStartDistance) {
+                const points = [...pointers.values()];
+                const currentDistance = distance(points[0], points[1]);
+
+                if (Math.abs(currentDistance - pinchStartDistance) > 35) {
+                    addAction(currentDistance > pinchStartDistance ? "spread" : "pinch");
+                    pinchStartDistance = null;
+                }
+            }
+        });
+
+        present.addEventListener("pointerup", (event) => {
+            event.preventDefault();
+
+            const method = methodSelect.value;
+            const end = getPoint(event);
+            const start = pointerStart;
+
+            if (holdTimer) {
+                clearTimeout(holdTimer);
+                holdTimer = null;
+            }
+
+            if (start && method === "swipe") {
+                addAction(`${start.area}->${getArea(event.target)}`);
+            }
+
+            if (start && method === "direction") {
+                addAction(getDirection(start.point, end));
+            }
+
+            if (start && method === "tap-swipe" && tapSwipeArea) {
+                const direction = getDirection(start.point, end);
+
+                if (direction !== "tap") {
+                    addAction(`${tapSwipeArea}->${direction}`);
+                    tapSwipeArea = null;
+                }
+            }
+
+            if (method === "trace" && traceDistance > 40) {
+                addAction("trace");
+                traceDistance = 0;
+            }
+
+            if (method === "tap" || method === "sequence" || method === "double" || method === "tap-swipe") {
+                if (getDirection(start?.point ?? end, end) === "tap") {
+                    handleTap(getArea(event.target));
+                }
+            }
+
+            pointers.delete(event.pointerId);
+
+            if (pointers.size < 2) {
+                pinchStartDistance = null;
+            }
+
+            pointerStart = null;
+        });
+
+        present.addEventListener("pointercancel", () => {
+            pointers.clear();
+            pointerStart = null;
+            pinchStartDistance = null;
+
+            if (holdTimer) {
+                clearTimeout(holdTimer);
+                holdTimer = null;
+            }
+        });
+
+        methodSelect.addEventListener("change", () => {
+            resetPresent();
+            updateInstructions();
+        });
+
+        resetButton.addEventListener("click", resetPresent);
+
+        updateInstructions();
+        renderSteps();</script>
+</body>
+</html>
