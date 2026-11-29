@@ -3,17 +3,16 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-    <title>Game Unwrap Rush</title>
+    <title>Unwrap Rush</title>
 
     <style>
         :root {
-            --paper: #d94d59;
-            --paper-dark: #a92f3d;
-            --ribbon: #f7d35c;
-            --ribbon-dark: #c59c24;
-            --ink: #271d26;
-            --cream: #fff9ed;
-            --green: #27785b;
+            --green: #165b47;
+            --green-light: #2f8d68;
+            --red: #bd354b;
+            --cream: #fff8e9;
+            --gold: #ffd35a;
+            --dark: #241e25;
         }
 
         * {
@@ -23,551 +22,663 @@
         body {
             margin: 0;
             min-height: 100vh;
-            color: var(--ink);
-            background: radial-gradient(circle at 20% 15%, #ffffff99 0 2px, transparent 3px), radial-gradient(circle at 80% 30%, #ffffff99 0 2px, transparent 3px), linear-gradient(135deg, #1d5e4d, #123f3e);
+            color: var(--dark);
+            background: radial-gradient(circle at 20% 10%, #ffffff44 0 3px, transparent 4px), linear-gradient(135deg, #15533f, #092f32);
             font-family: system-ui, sans-serif;
         }
 
         main {
-            width: min(94vw, 560px);
-            margin: 0 auto;
-            padding: 20px 0 32px;
-            text-align: center;
+            width: min(94vw, 620px);
+            margin: auto;
+            padding: 18px 0 35px;
         }
 
         h1 {
-            margin: 0 0 4px;
+            margin: 0;
             color: white;
-            font-size: clamp(2rem, 8vw, 3.2rem);
+            text-align: center;
+            font-size: clamp(2.2rem, 9vw, 4rem);
         }
 
         .subtitle {
-            margin: 0 0 16px;
-            color: #e7f7e9;
+            margin: 0 0 14px;
+            color: #e9fff0;
+            text-align: center;
         }
 
-        .controls,
-        .result {
+        .panel {
+            margin-bottom: 14px;
             padding: 14px;
             border: 3px solid #ffffff44;
             border-radius: 18px;
             background: var(--cream);
-            box-shadow: 0 8px 20px #0003;
+            box-shadow: 0 8px 18px #0004;
         }
 
-        .controls {
-            display: grid;
-            gap: 10px;
-            text-align: left;
+        .game-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-weight: 800;
         }
 
-        label {
-            font-weight: 700;
+        .counter {
+            color: var(--red);
+            font-size: 1.1rem;
         }
 
-        select,
         button {
-            min-height: 44px;
-            border: 2px solid var(--green);
+            min-height: 42px;
+            border: 0;
             border-radius: 10px;
-            padding: 8px 12px;
-            font: inherit;
-        }
-
-        button {
+            padding: 8px 14px;
             color: white;
-            background: var(--green);
-            font-weight: 700;
+            background: var(--green-light);
+            font: inherit;
+            font-weight: 800;
             cursor: pointer;
         }
 
-        .instructions {
-            min-height: 42px;
-            margin: 0;
-            color: #59434c;
-        }
+            button:active {
+                transform: scale(0.96);
+            }
 
-        .present {
-            position: relative;
-            width: min(82vw, 390px);
+        #board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 4px;
+            width: min(92vw, 560px);
             aspect-ratio: 1;
-            margin: 24px auto;
-            border: 12px solid var(--paper-dark);
-            border-radius: 12px;
-            background: linear-gradient(45deg, #ffffff12 25%, transparent 25% 75%, #ffffff12 75%), linear-gradient(-45deg, #ffffff12 25%, transparent 25% 75%, #ffffff12 75%), var(--paper);
-            background-size: 34px 34px;
-            box-shadow: 0 18px 0 #0002, inset 0 0 0 4px #ffffff22;
+            margin: auto;
+            padding: 6px;
+            border-radius: 14px;
+            background: #092f32;
             touch-action: none;
             user-select: none;
         }
 
-            .present::after {
-                position: absolute;
-                inset: 12px;
-                border: 3px dashed #ffffff55;
-                border-radius: 5px;
-                content: "";
-                pointer-events: none;
-            }
-
-        .hotspot {
-            position: absolute;
-            z-index: 2;
-            border: 0;
-            border-radius: 12px;
-            background: transparent;
+        .tile {
+            position: relative;
+            min-width: 0;
+            border: 3px solid transparent;
+            border-radius: 9px;
+            background-color: #165b47;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            box-shadow: inset 0 0 0 0px #ffffff;
             cursor: pointer;
-            touch-action: none;
+            transition: transform 120ms ease, filter 120ms ease;
         }
 
-            .hotspot:focus-visible,
-            .hotspot.active {
-                outline: 4px solid white;
-                outline-offset: 3px;
-                background: #ffffff33;
+            .tile.selected {
+                z-index: 2;
+                border-color: white;
+                box-shadow: 0 0 0 3px var(--gold), inset 0 0 0 2px #ffffffaa;
+                transform: scale(1.08);
             }
 
-        .ribbon-horizontal {
-            top: 0;
-            bottom: 0;
-            left: 42%;
-            width: 16%;
-            border-right: 3px solid var(--ribbon-dark);
-            border-left: 3px solid var(--ribbon-dark);
-            border-radius: 0;
-            background: var(--ribbon);
+            .tile.matched {
+                animation: matched 220ms ease forwards;
+            }
+
+            .tile.invalid {
+                animation: invalid 180ms ease;
+            }
+
+        @keyframes matched {
+            to {
+                opacity: 0;
+                transform: scale(0.2) rotate(15deg);
+            }
         }
 
-        .ribbon-vertical {
-            top: 42%;
-            right: 0;
-            left: 0;
-            height: 16%;
-            border-top: 3px solid var(--ribbon-dark);
-            border-bottom: 3px solid var(--ribbon-dark);
-            border-radius: 0;
-            background: var(--ribbon);
+        @keyframes invalid {
+            50% {
+                transform: translateX(5px);
+            }
         }
 
-        .bow {
-            top: 28%;
-            left: 36%;
-            width: 28%;
-            height: 22%;
-            border: 7px solid var(--ribbon-dark);
-            border-radius: 50%;
-            background: var(--ribbon);
-        }
-
-        .corner {
-            width: 25%;
-            height: 25%;
-        }
-
-        .north-west {
-            top: 4%;
-            left: 4%;
-        }
-
-        .north-east {
-            top: 4%;
-            right: 4%;
-        }
-
-        .south-west {
-            bottom: 4%;
-            left: 4%;
-        }
-
-        .south-east {
-            right: 4%;
-            bottom: 4%;
-        }
-
-        .step {
-            display: inline-block;
-            min-width: 34px;
-            margin: 2px;
-            padding: 6px 9px;
-            border-radius: 999px;
-            color: white;
-            background: #c8b7a5;
+        .message {
+            min-height: 28px;
+            margin: 12px 0 0;
+            color: var(--green);
+            text-align: center;
             font-weight: 700;
         }
 
-            .step.completed {
-                background: var(--green);
-            }
-
-        .result {
-            min-height: 100px;
+        h2 {
+            margin: 0 0 10px;
+            color: var(--green);
+            font-size: 1.35rem;
         }
 
-        .gift-number {
-            color: var(--paper-dark);
-            font-size: 1.8rem;
+        #wishlist {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .wish {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 1;
+            border: 2px solid #d5c6a9;
+            border-radius: 10px;
+            background: #eee3cc;
+        }
+
+        .wish-number {
+            position: absolute;
+            z-index: 1;
+            top: 4px;
+            left: 6px;
+            color: #725c48;
+            font-size: 0.75rem;
             font-weight: 800;
         }
 
-        .history {
-            margin: 8px 0 0;
-            color: #59434c;
-            font-size: 0.9rem;
-            overflow-wrap: anywhere;
+        .wish-found {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .wish-hidden {
+            display: grid;
+            width: 100%;
+            height: 100%;
+            place-items: center;
+            color: #a89477;
+            font-size: 1.8rem;
+            font-weight: 900;
+        }
+
+        @media (max-width: 400px) {
+            #board {
+                gap: 2px;
+                padding: 4px;
+            }
+
+            .tile {
+                border-width: 2px;
+                border-radius: 6px;
+            }
         }
     </style>
 </head>
 
 <body>
     <main>
-        <h1>Game Unwrap Rush</h1>
-        <p class="subtitle">Test different ways to unwrap the same present.</p>
+        <h1>Unwrap Rush</h1>
+        <p class="subtitle">Match three packages to unwrap a Christmas present.</p>
 
-        <section class="controls">
-            <label for="method">Opening method</label>
-            <select id="method">
-                <option value="tap">Tap any area</option>
-                <option value="sequence">Tap a specific sequence</option>
-                <option value="swipe">Swipe from area to area</option>
-                <option value="direction">Swipe in four directions</option>
-                <option value="hold">Hold an area</option>
-                <option value="double">Double-tap an area</option>
-                <option value="two-finger">Two-finger tap</option>
-                <option value="pinch">Pinch or spread</option>
-                <option value="trace">Trace around the present</option>
-                <option value="tap-swipe">Tap, then swipe</option>
-            </select>
+        <section class="panel">
+            <div class="game-header">
+                <span>Moves: <span id="moves">0</span></span>
+                <span class="counter"><span id="found-count">0</span>/16 found</span>
+                <button id="new-game" type="button">New Game</button>
+            </div>
 
-            <p id="instructions" class="instructions"></p>
-            <button id="reset" type="button">Reset present</button>
+            <div id="board" aria-label="Match three game board"></div>
+            <p id="message" class="message">Tap a present, then tap an adjacent present to swap their places.</p>
         </section>
 
-        <section id="present"
-                 class="present"
-                 aria-label="Interactive Christmas present">
-            <button class="hotspot ribbon-horizontal" data-area="vertical ribbon" aria-label="Vertical ribbon"></button>
-            <button class="hotspot ribbon-vertical" data-area="horizontal ribbon" aria-label="Horizontal ribbon"></button>
-            <button class="hotspot bow" data-area="bow" aria-label="Bow"></button>
-            <button class="hotspot corner north-west" data-area="top-left corner" aria-label="Top-left corner"></button>
-            <button class="hotspot corner north-east" data-area="top-right corner" aria-label="Top-right corner"></button>
-            <button class="hotspot corner south-west" data-area="bottom-left corner" aria-label="Bottom-left corner"></button>
-            <button class="hotspot corner south-east" data-area="bottom-right corner" aria-label="Bottom-right corner"></button>
-        </section>
-
-        <section class="result" aria-live="polite">
-            <div id="steps"></div>
-            <div id="gift"></div>
-            <p id="history" class="history"></p>
+        <section class="panel">
+            <h2>Wish List</h2>
+            <div id="wishlist"></div>
         </section>
     </main>
 
-    <script>const present = document.getElementById("present");
-        const methodSelect = document.getElementById("method");
-        const instructions = document.getElementById("instructions");
-        const resetButton = document.getElementById("reset");
-        const stepsElement = document.getElementById("steps");
-        const giftElement = document.getElementById("gift");
-        const historyElement = document.getElementById("history");
-        const hotspots = [...document.querySelectorAll(".hotspot")];
+    <script>
+        const boardElement = document.getElementById("board");
+        const movesElement = document.getElementById("moves");
+        const foundCountElement = document.getElementById("found-count");
+        const messageElement = document.getElementById("message");
+        const wishlistElement = document.getElementById("wishlist");
+        const newGameButton = document.getElementById("new-game");
 
-        const areaNames = hotspots.map((hotspot) => hotspot.dataset.area);
-        const areaIndex = new Map(areaNames.map((name, index) => [name, index]));
+        const boardSize = 8;
+        const packageCount = 16;
 
-        const methodInstructions = {
-            tap: "Tap four areas in any order.",
-            sequence: "Tap this sequence: top-left, bow, horizontal ribbon, bottom-right.",
-            swipe: "Swipe from one area to another four times.",
-            direction: "Swipe up, right, down, then left.",
-            hold: "Press and hold an area for about half a second.",
-            double: "Double-tap an area four times.",
-            "two-finger": "Touch two areas at the same time. Repeat four times.",
-            pinch: "Use two fingers and pinch or spread four times.",
-            trace: "Drag around the present four times.",
-            "tap-swipe": "Tap an area, then swipe away from it. Repeat four times."
-        };
+        const packageImages = Array.from(
+            { length: packageCount },
+            (_, index) => `images/package-${String(index + 1).padStart(2, "0")}.png`
+        );
 
-        let actions = [];
-        let pointers = new Map();
-        let pointerStart = null;
-        let holdTimer = null;
-        let lastTap = null;
-        let tapSwipeArea = null;
-        let traceDistance = 0;
-        let pinchStartDistance = null;
+        const giftImages = Array.from(
+            { length: packageCount },
+            (_, index) => `images/gift-${String(index + 1).padStart(2, "0")}.png`
+        );
 
-        function updateInstructions() {
-            instructions.textContent = methodInstructions[methodSelect.value];
-        }
+        const presentNames = [
+            "Toy car",
+            "Football",
+            "Snow globe",
+            "Adventure book",
+            "Warm sweater",
+            "Kaleidoscope",
+            "Toy doll",
+            "Trumpet",
+            "Magical ring",
+            "Rocking horse",
+            "Doll pram",
+            "Binoculars",
+            "Puzzle box",
+            "Toy drum",
+            "Sled",
+            "Toy boat"
+        ];
 
-        function resetPresent() {
-            actions = [];
-            pointers.clear();
-            pointerStart = null;
-            lastTap = null;
-            tapSwipeArea = null;
-            traceDistance = 0;
-            pinchStartDistance = null;
+        let board = [];
+        let selectedIndex = null;
+        let moves = 0;
+        let foundGifts = new Set();
+        let busy = false;
+        let dragStart = null;
 
-            if (holdTimer) {
-                clearTimeout(holdTimer);
-                holdTimer = null;
+        function createWishlist() {
+            wishlistElement.innerHTML = "";
+
+            for (let index = 0; index < packageCount; index++) {
+                const wish = document.createElement("div");
+                wish.className = "wish";
+                wish.dataset.gift = index;
+
+                if (foundGifts.has(index)) {
+                    const image = document.createElement("img");
+                    image.className = "wish-found";
+                    image.src = giftImages[index];
+                    image.alt = `Christmas present ${index + 1}`;
+                    wish.appendChild(image);
+                } else {
+                    const number = document.createElement("span");
+                    number.className = "wish-number";
+                    number.textContent = `Wish ${index + 1}`;
+                    wish.appendChild(number);
+
+                    const hidden = document.createElement("span");
+                    hidden.className = "wish-hidden";
+                    hidden.textContent = "?";
+                    hidden.setAttribute("aria-label", `Wish ${index + 1} not found`);
+                    wish.appendChild(hidden);
+                }
+
+                wishlistElement.appendChild(wish);
             }
 
-            hotspots.forEach((hotspot) => hotspot.classList.remove("active"));
-            renderSteps();
-            giftElement.textContent = "";
-            historyElement.textContent = "";
+            foundCountElement.textContent = foundGifts.size;
         }
 
-        function renderSteps() {
-            stepsElement.innerHTML = "";
+        function createBoard() {
+            do {
+                board = [];
 
-            for (let index = 0; index < 4; index++) {
-                const step = document.createElement("span");
-                step.className = `step${index < actions.length ? " completed" : ""}`;
-                step.textContent = index < actions.length ? index + 1 : "·";
-                stepsElement.appendChild(step);
+                for (let index = 0; index < boardSize * boardSize; index++) {
+                    let type;
+
+                    do {
+                        type = randomPackageType();
+                    } while (createsInitialMatch(index, type));
+
+                    board.push(type);
+                }
+            } while (!hasPossibleMove());
+        }
+
+        function randomPackageType() {
+            return Math.floor(Math.random() * packageCount);
+        }
+
+        function createsInitialMatch(index, type) {
+            const row = Math.floor(index / boardSize);
+            const column = index % boardSize;
+
+            if (column >= 2 &&
+                board[index - 1] === type &&
+                board[index - 2] === type) {
+                return true;
             }
+
+            if (row >= 2 &&
+                board[index - boardSize] === type &&
+                board[index - boardSize * 2] === type) {
+                return true;
+            }
+
+            return false;
         }
 
-        function addAction(action) {
-            if (actions.length >= 4) {
+        function renderBoard() {
+            boardElement.innerHTML = "";
+
+            board.forEach((type, index) => {
+                const tile = document.createElement("button");
+                tile.className = "tile";
+                tile.type = "button";
+                tile.dataset.index = index;
+                tile.dataset.type = type;
+                tile.style.backgroundImage = `url("${packageImages[type]}")`;
+                tile.setAttribute("aria-label", `Package ${type + 1}`);
+                tile.addEventListener("click", () => selectTile(index));
+
+                tile.addEventListener("pointerdown", (event) => {
+                    dragStart = {
+                        index,
+                        x: event.clientX,
+                        y: event.clientY
+                    };
+                });
+
+                tile.addEventListener("pointerup", (event) => {
+                    if (!dragStart || dragStart.index !== index) {
+                        return;
+                    }
+
+                    const deltaX = event.clientX - dragStart.x;
+                    const deltaY = event.clientY - dragStart.y;
+
+                    if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < 24) {
+                        return;
+                    }
+
+                    const direction = Math.abs(deltaX) > Math.abs(deltaY)
+                        ? (deltaX > 0 ? 1 : -1)
+                        : (deltaY > 0 ? boardSize : -boardSize);
+
+                    const targetIndex = index + direction;
+
+                    if (isAdjacent(index, targetIndex)) {
+                        trySwap(index, targetIndex);
+                    }
+
+                    dragStart = null;
+                });
+
+                if (index === selectedIndex) {
+                    tile.classList.add("selected");
+                }
+
+                boardElement.appendChild(tile);
+            });
+        }
+
+        function selectTile(index) {
+            if (busy) {
                 return;
             }
 
-            actions.push(action);
-            renderSteps();
-
-            if (actions.length === 4) {
-                finishOpening();
-            }
-        }
-
-        function finishOpening() {
-            const method = methodSelect.value;
-            const key = `${method}|${actions.join("|")}`;
-            const giftNumber = deterministicGiftNumber(key);
-
-            giftElement.innerHTML = `You received <span class="gift-number">Gift ${giftNumber}</span>`;
-            historyElement.textContent = `Deterministic key: ${key}`;
-        }
-
-        function deterministicGiftNumber(value) {
-            let hash = 2166136261;
-
-            for (const character of value) {
-                hash ^= character.charCodeAt(0);
-                hash = Math.imul(hash, 16777619);
-            }
-
-            return ((hash >>> 0) % 16) + 1;
-        }
-
-        function getArea(element) {
-            const hotspot = element?.closest(".hotspot");
-            return hotspot?.dataset.area ?? "present";
-        }
-
-        function getPoint(event) {
-            const bounds = present.getBoundingClientRect();
-
-            return {
-                x: event.clientX - bounds.left,
-                y: event.clientY - bounds.top
-            };
-        }
-
-        function getDirection(start, end) {
-            const dx = end.x - start.x;
-            const dy = end.y - start.y;
-
-            if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) {
-                return "tap";
-            }
-
-            if (Math.abs(dx) > Math.abs(dy)) {
-                return dx > 0 ? "right" : "left";
-            }
-
-            return dy > 0 ? "down" : "up";
-        }
-
-        function distance(first, second) {
-            return Math.hypot(first.x - second.x, first.y - second.y);
-        }
-
-        function handleTap(area) {
-            const method = methodSelect.value;
-
-            if (method === "tap") {
-                addAction(area);
+            if (selectedIndex === null) {
+                selectedIndex = index;
+                renderBoard();
                 return;
             }
 
-            if (method === "sequence") {
-                const sequence = [
-                    "top-left corner",
-                    "bow",
-                    "horizontal ribbon",
-                    "bottom-right corner"
+            if (selectedIndex === index) {
+                selectedIndex = null;
+                renderBoard();
+                return;
+            }
+
+            if (isAdjacent(selectedIndex, index)) {
+                trySwap(selectedIndex, index);
+            } else {
+                selectedIndex = index;
+                renderBoard();
+            }
+        }
+
+        function isAdjacent(firstIndex, secondIndex) {
+            if (secondIndex < 0 || secondIndex >= board.length) {
+                return false;
+            }
+
+            const firstRow = Math.floor(firstIndex / boardSize);
+            const secondRow = Math.floor(secondIndex / boardSize);
+
+            return Math.abs(firstIndex - secondIndex) === 1 && firstRow === secondRow ||
+                Math.abs(firstIndex - secondIndex) === boardSize;
+        }
+
+        async function trySwap(firstIndex, secondIndex) {
+            if (busy) {
+                return;
+            }
+
+            busy = true;
+            selectedIndex = null;
+            swapTiles(firstIndex, secondIndex);
+            renderBoard();
+
+            const matches = findMatches();
+
+            if (matches.size === 0) {
+                swapTiles(firstIndex, secondIndex);
+                renderBoard();
+                showMessage("That swap didn't create a matching set of presents. Try another move.");
+                markInvalid(firstIndex, secondIndex);
+                busy = false;
+                return;
+            }
+
+            moves++;
+            movesElement.textContent = moves;
+            await resolveMatches();
+
+            if (!hasPossibleMove()) {
+                showMessage("All matches found. Santa is bringing a fresh batch of gifts.");
+                setTimeout(() => {
+                    createBoard();
+                    renderBoard();
+                }, 700);
+            }
+
+            busy = false;
+        }
+
+        function swapTiles(firstIndex, secondIndex) {
+            [board[firstIndex], board[secondIndex]] =
+                [board[secondIndex], board[firstIndex]];
+        }
+
+        function findMatches() {
+            const matches = new Set();
+
+            for (let row = 0; row < boardSize; row++) {
+                let start = 0;
+
+                while (start < boardSize) {
+                    const index = row * boardSize + start;
+                    const type = board[index];
+                    let end = start + 1;
+
+                    while (
+                        end < boardSize &&
+                        board[row * boardSize + end] === type
+                    ) {
+                        end++;
+                    }
+
+                    if (end - start >= 3) {
+                        for (let column = start; column < end; column++) {
+                            matches.add(row * boardSize + column);
+                        }
+                    }
+
+                    start = end;
+                }
+            }
+
+            for (let column = 0; column < boardSize; column++) {
+                let start = 0;
+
+                while (start < boardSize) {
+                    const index = start * boardSize + column;
+                    const type = board[index];
+                    let end = start + 1;
+
+                    while (
+                        end < boardSize &&
+                        board[end * boardSize + column] === type
+                    ) {
+                        end++;
+                    }
+
+                    if (end - start >= 3) {
+                        for (let row = start; row < end; row++) {
+                            matches.add(row * boardSize + column);
+                        }
+                    }
+
+                    start = end;
+                }
+            }
+
+            return matches;
+        }
+
+        async function resolveMatches() {
+            let matches = findMatches();
+
+            while (matches.size > 0) {
+                const matchedTypes = new Set(
+                    [...matches].map((index) => board[index])
+                );
+
+                revealGifts(matchedTypes);
+                markMatched(matches);
+
+                await wait(240);
+
+                for (const index of matches) {
+                    board[index] = null;
+                }
+
+                collapseBoard();
+                fillEmptyTiles();
+                renderBoard();
+
+                await wait(120);
+                matches = findMatches();
+            }
+        }
+
+        function markMatched(matches) {
+            matches.forEach((index) => {
+                const tile = boardElement.children[index];
+
+                if (tile) {
+                    tile.classList.add("matched");
+                }
+            });
+        }
+
+        function revealGifts(types) {
+            const newGifts = [];
+
+            types.forEach((type) => {
+                if (!foundGifts.has(type)) {
+                    foundGifts.add(type);
+                    newGifts.push(presentNames[type]);
+                }
+            });
+
+            createWishlist();
+
+            if (newGifts.length > 0) {
+                showMessage(`${newGifts.join(", ")} received from a Christmas present!`);
+            } else {
+                showMessage("You matched a present you've already opened.");
+            }
+        }
+
+        function collapseBoard() {
+            for (let column = 0; column < boardSize; column++) {
+                let writeRow = boardSize - 1;
+
+                for (let row = boardSize - 1; row >= 0; row--) {
+                    const index = row * boardSize + column;
+
+                    if (board[index] !== null) {
+                        board[writeRow * boardSize + column] = board[index];
+                        writeRow--;
+                    }
+                }
+
+                while (writeRow >= 0) {
+                    board[writeRow * boardSize + column] = null;
+                    writeRow--;
+                }
+            }
+        }
+
+        function fillEmptyTiles() {
+            for (let index = 0; index < board.length; index++) {
+                if (board[index] === null) {
+                    board[index] = randomPackageType();
+                }
+            }
+        }
+
+        function hasPossibleMove() {
+            for (let index = 0; index < board.length; index++) {
+                const possibleTargets = [
+                    index + 1,
+                    index + boardSize
                 ];
 
-                const expected = sequence[actions.length];
-                addAction(`${area}:${area === expected ? "correct" : "wrong"}`);
-                return;
-            }
+                for (const target of possibleTargets) {
+                    if (!isAdjacent(index, target)) {
+                        continue;
+                    }
 
-            if (method === "double") {
-                const now = Date.now();
+                    swapTiles(index, target);
 
-                if (lastTap && lastTap.area === area && now - lastTap.time < 400) {
-                    addAction(`double:${area}`);
-                    lastTap = null;
-                } else {
-                    lastTap = { area, time: now };
+                    const possible = findMatches().size > 0;
+                    swapTiles(index, target);
+
+                    if (possible) {
+                        return true;
+                    }
                 }
-
-                return;
             }
 
-            if (method === "tap-swipe") {
-                tapSwipeArea = area;
-            }
+            return false;
         }
 
-        present.addEventListener("pointerdown", (event) => {
-            event.preventDefault();
+        function markInvalid(firstIndex, secondIndex) {
+            const firstTile = boardElement.children[firstIndex];
+            const secondTile = boardElement.children[secondIndex];
 
-            const point = getPoint(event);
-            pointers.set(event.pointerId, point);
-            present.setPointerCapture(event.pointerId);
+            firstTile?.classList.add("invalid");
+            secondTile?.classList.add("invalid");
+        }
 
-            pointerStart = {
-                id: event.pointerId,
-                area: getArea(event.target),
-                point,
-                time: Date.now()
-            };
+        function showMessage(message) {
+            messageElement.textContent = message;
+        }
 
-            if (methodSelect.value === "hold") {
-                holdTimer = setTimeout(() => {
-                    addAction(`hold:${pointerStart.area}`);
-                    holdTimer = null;
-                }, 550);
-            }
+        function wait(milliseconds) {
+            return new Promise((resolve) => setTimeout(resolve, milliseconds));
+        }
 
-            if (methodSelect.value === "trace") {
-                traceDistance = 0;
-            }
+        function newGame() {
+            moves = 0;
+            selectedIndex = null;
+            busy = false;
+            foundGifts = new Set();
+            movesElement.textContent = "0";
+            showMessage("Tap a present, then tap an adjacent present to swap their places.");
+            createWishlist();
+            createBoard();
+            renderBoard();
+        }
 
-            if (methodSelect.value === "pinch" && pointers.size === 2) {
-                const points = [...pointers.values()];
-                pinchStartDistance = distance(points[0], points[1]);
-            }
+        newGameButton.addEventListener("click", newGame);
 
-            if (methodSelect.value === "two-finger" && pointers.size === 2) {
-                const areas = [...pointers.keys()]
-                    .map((pointerId) => pointerId === event.pointerId
-                        ? getArea(event.target)
-                        : "second touch")
-                    .join("+");
-
-                addAction(`two-finger:${areas}`);
-            }
-        });
-
-        present.addEventListener("pointermove", (event) => {
-            if (!pointers.has(event.pointerId)) {
-                return;
-            }
-
-            event.preventDefault();
-            const point = getPoint(event);
-            pointers.set(event.pointerId, point);
-
-            if (methodSelect.value === "trace" && pointerStart) {
-                traceDistance += distance(point, pointers.get(event.pointerId));
-            }
-
-            if (methodSelect.value === "pinch" && pointers.size === 2 && pinchStartDistance) {
-                const points = [...pointers.values()];
-                const currentDistance = distance(points[0], points[1]);
-
-                if (Math.abs(currentDistance - pinchStartDistance) > 35) {
-                    addAction(currentDistance > pinchStartDistance ? "spread" : "pinch");
-                    pinchStartDistance = null;
-                }
-            }
-        });
-
-        present.addEventListener("pointerup", (event) => {
-            event.preventDefault();
-
-            const method = methodSelect.value;
-            const end = getPoint(event);
-            const start = pointerStart;
-
-            if (holdTimer) {
-                clearTimeout(holdTimer);
-                holdTimer = null;
-            }
-
-            if (start && method === "swipe") {
-                addAction(`${start.area}->${getArea(event.target)}`);
-            }
-
-            if (start && method === "direction") {
-                addAction(getDirection(start.point, end));
-            }
-
-            if (start && method === "tap-swipe" && tapSwipeArea) {
-                const direction = getDirection(start.point, end);
-
-                if (direction !== "tap") {
-                    addAction(`${tapSwipeArea}->${direction}`);
-                    tapSwipeArea = null;
-                }
-            }
-
-            if (method === "trace" && traceDistance > 40) {
-                addAction("trace");
-                traceDistance = 0;
-            }
-
-            if (method === "tap" || method === "sequence" || method === "double" || method === "tap-swipe") {
-                if (getDirection(start?.point ?? end, end) === "tap") {
-                    handleTap(getArea(event.target));
-                }
-            }
-
-            pointers.delete(event.pointerId);
-
-            if (pointers.size < 2) {
-                pinchStartDistance = null;
-            }
-
-            pointerStart = null;
-        });
-
-        present.addEventListener("pointercancel", () => {
-            pointers.clear();
-            pointerStart = null;
-            pinchStartDistance = null;
-
-            if (holdTimer) {
-                clearTimeout(holdTimer);
-                holdTimer = null;
-            }
-        });
-
-        methodSelect.addEventListener("change", () => {
-            resetPresent();
-            updateInstructions();
-        });
-
-        resetButton.addEventListener("click", resetPresent);
-
-        updateInstructions();
-        renderSteps();</script>
+        newGame();
+    </script>
 </body>
 </html>
