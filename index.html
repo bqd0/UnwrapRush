@@ -1,10 +1,10 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
     <title>Unwrap Rush</title>
-
     <style>
         :root {
             --green: #165b47;
@@ -28,7 +28,7 @@
         }
 
         main {
-            width: min(94vw, 620px);
+            width: min(100%, 620px);
             margin: auto;
             padding: 18px 0 35px;
         }
@@ -48,16 +48,30 @@
 
         .panel {
             margin-bottom: 14px;
-            padding: 14px;
-            border: 3px solid #ffffff44;
+            padding: 2px;
+            border: 1px solid #ffffff44;
             border-radius: 18px;
             background: var(--cream);
             box-shadow: 0 8px 18px #0004;
         }
 
+        .panelWishList {
+            margin-bottom: 20px;
+            padding: 7px;
+            border: 1px solid #ffffff44;
+            border-radius: 18px;
+            background: var(--cream);
+            box-shadow: 0 8px 18px #0004;
+        }
+
+        .game-panel {
+            padding: 10px 4px;
+        }
+
         .game-header {
             display: flex;
             align-items: center;
+            padding: 4px;
             justify-content: space-between;
             gap: 12px;
             margin-bottom: 12px;
@@ -81,18 +95,19 @@
             cursor: pointer;
         }
 
-            button:active {
-                transform: scale(0.96);
-            }
+        button:active {
+            transform: scale(0.96);
+        }
 
         #board {
             display: grid;
             grid-template-columns: repeat(8, 1fr);
             gap: 4px;
-            width: min(92vw, 560px);
+            width: 100%;
+            max-width: 560px;
             aspect-ratio: 1;
             margin: auto;
-            padding: 6px;
+            padding: 4px;
             border-radius: 14px;
             background: #092f32;
             touch-action: none;
@@ -113,20 +128,20 @@
             transition: transform 120ms ease, filter 120ms ease;
         }
 
-            .tile.selected {
-                z-index: 2;
-                border-color: white;
-                box-shadow: 0 0 0 3px var(--gold), inset 0 0 0 2px #ffffffaa;
-                transform: scale(1.08);
-            }
+        .tile.selected {
+            z-index: 2;
+            border-color: white;
+            box-shadow: 0 0 0 3px var(--gold), inset 0 0 0 2px #ffffffaa;
+            transform: scale(1.08);
+        }
 
-            .tile.matched {
-                animation: matched 220ms ease forwards;
-            }
+        .tile.matched {
+            animation: matched 220ms ease forwards;
+        }
 
-            .tile.invalid {
-                animation: invalid 180ms ease;
-            }
+        .tile.invalid {
+            animation: invalid 180ms ease;
+        }
 
         @keyframes matched {
             to {
@@ -197,15 +212,61 @@
         }
 
         @media (max-width: 400px) {
+            main {
+                padding-top: 10px;
+            }
+
+            .game-panel {
+                border-radius: 12px;
+                padding: 8px 2px;
+            }
+
             #board {
                 gap: 2px;
-                padding: 4px;
+                padding: 3px;
+                border-radius: 10px;
             }
 
             .tile {
                 border-width: 2px;
                 border-radius: 6px;
             }
+
+            .site-footer {
+                gap: 3px 10px;
+                padding-right: 10px;
+                padding-left: 10px;
+                font-size: 0.72rem;
+            }
+
+            .site-footer span:not(:last-child)::after {
+                margin-left: 10px;
+            }
+        }
+
+        .site-footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px 14px;
+            max-width: 620px;
+            margin: -18px auto 0;
+            padding: 14px 16px 24px;
+            color: #d7eee0;
+            text-align: center;
+            font-size: 0.78rem;
+            line-height: 1.5;
+        }
+
+        .site-footer strong {
+            color: white;
+            font-weight: 800;
+        }
+
+        .site-footer span:not(:last-child)::after {
+            content: "•";
+            margin-left: 14px;
+            color: #8db9a0;
         }
     </style>
 </head>
@@ -213,24 +274,31 @@
 <body>
     <main>
         <h1>Unwrap Rush</h1>
-        <p class="subtitle">Match three packages to unwrap a Christmas present.</p>
+        <p class="subtitle">Match packages to unwrap a Christmas present.</p>
 
         <section class="panel">
             <div class="game-header">
-                <span>Moves: <span id="moves">0</span></span>
-                <span class="counter"><span id="found-count">0</span>/16 found</span>
-                <button id="new-game" type="button">New Game</button>
+                <span>Santa's Swaps: <span id="moves">0</span></span>
+                <span class="counter"><span id="found-count">0</span>/16 Gifts found</span>
+                <button id="new-game" type="button">More Gifts</button>
             </div>
 
             <div id="board" aria-label="Match three game board"></div>
-            <p id="message" class="message">Tap a present, then tap an adjacent present to swap their places.</p>
+            <p id="message" class="message">Tap a present, then tap an adjacent present to swap.</p>
         </section>
 
-        <section class="panel">
-            <h2>Wish List</h2>
+        <section class="panelWishList">
+            <h2>Santa's Gift Bag</h2>
             <div id="wishlist"></div>
         </section>
     </main>
+
+    <footer class="site-footer">
+        <strong>Unwrap Rush</strong>
+        <span>Version 1.0.0</span>
+        <span>Created by bqd0</span>
+        <span>© 2026 All Rights Reserved</span>
+    </footer>
 
     <script>
         const boardElement = document.getElementById("board");
@@ -448,6 +516,9 @@
             }
 
             busy = true;
+            moves++;
+            movesElement.textContent = moves;
+
             selectedIndex = null;
             swapTiles(firstIndex, secondIndex);
             renderBoard();
@@ -463,12 +534,10 @@
                 return;
             }
 
-            moves++;
-            movesElement.textContent = moves;
             await resolveMatches();
 
             if (!hasPossibleMove()) {
-                showMessage("All matches found. Santa is bringing a fresh batch of gifts.");
+                showMessage("All matches found. Santa is bringing a fresh batch.");
                 setTimeout(() => {
                     createBoard();
                     renderBoard();
@@ -681,4 +750,5 @@
         newGame();
     </script>
 </body>
+
 </html>
